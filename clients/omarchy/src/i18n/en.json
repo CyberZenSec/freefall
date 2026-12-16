@@ -1,0 +1,23 @@
+{
+  "DRY RUN": "DRY RUN",
+  "Preview a task without clicking or typing.": "Preview a task without clicking or typing.",
+  "What would you like to do?": "What would you like to do?",
+  "Sample screen": "Sample screen",
+  "One window": "One window",
+  "App name or pid:1234": "App name or pid:1234",
+  "Choose the matching window in the portal. Its contents may reach the configured model.": "Choose the matching window in the portal. Its contents may reach the configured model.",
+  "The model receives your request and a sample screen. Your desktop stays private.": "The model receives your request and a sample screen. Your desktop stays private.",
+  "Freefall Linux client missing. Add freefall-linux to PATH and reopen this window.": "Freefall Linux client missing. Add freefall-linux to PATH and reopen this window.",
+  "Waiting for Freefall…": "Waiting for Freefall…",
+  "The preview will appear here.": "The preview will appear here.",
+  "Esc to stop": "Esc to stop",
+  "Ctrl+Enter to preview": "Ctrl+Enter to preview",
+  "Stop": "Stop",
+  "Preview": "Preview",
+  "Preview stopped.": "Preview stopped.",
+  "Preview failed. Check the client and local server.": "Preview failed. Check the client and local server.",
+  "Preview finished.": "Preview finished.",
+  "Offline": "Offline",
+  "Try “next tab” or “scroll down”. No screen capture or network access.": "Try “next tab” or “scroll down”. No screen capture or network access.",
+  "Try a single command such as “next tab” or “zoom in”.": "Try a single command such as “next tab” or “zoom in”."
+}

@@ -80,3 +80,7 @@ Dependencies are pinned exactly in `Cargo.toml` and fixed with checksums in
 `Cargo.lock`; build with `--locked`. Add one only pinned, with a reason.
 Linux: `x11rb` 0.13.2, `zbus` 5.13.2 (pure Rust), `jpeg-encoder` 0.6.1 (pure
 Rust, all OSes), `pipewire` 0.9.2 (optional, needs libpipewire-0.3 and clang).
+
+## Omarchy preview
+
+Run `make omarchy` from the repository root. See the [Qt Quick preview](omarchy/README.md) for native Linux builds and offline testing.

@@ -1,0 +1,25 @@
+name: Omarchy
+on:
+  push:
+    branches: [omarchy, main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qt:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    timeout-minutes: 20
+    steps:
+      - name: Install Arch dependencies
+        run: pacman -Syu --noconfirm --needed git base-devel cmake dbus python qt6-base qt6-declarative qt6-svg desktop-file-utils
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Build and test as an ordinary user
+        run: |
+          useradd -m tester
+          chown -R tester clients/omarchy
+          su tester -c 'cd clients/omarchy && dbus-run-session -- bin/test'
+          desktop-file-validate clients/omarchy/share/freefall-omarchy.desktop

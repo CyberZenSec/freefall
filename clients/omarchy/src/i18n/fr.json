@@ -1,0 +1,23 @@
+{
+  "DRY RUN": "SIMULATION",
+  "Preview a task without clicking or typing.": "Prévisualisez une tâche sans clic ni saisie.",
+  "What would you like to do?": "Que souhaitez-vous faire ?",
+  "Sample screen": "Écran de démonstration",
+  "One window": "Une fenêtre",
+  "App name or pid:1234": "Application ou pid:1234",
+  "Choose the matching window in the portal. Its contents may reach the configured model.": "Sélectionnez la fenêtre correspondante dans le portail. Son contenu peut être transmis au modèle configuré.",
+  "The model receives your request and a sample screen. Your desktop stays private.": "Le modèle reçoit votre demande et un écran de démonstration. Votre bureau reste privé.",
+  "Freefall Linux client missing. Add freefall-linux to PATH and reopen this window.": "Client Linux Freefall introuvable. Ajoutez freefall-linux au PATH et relancez cette fenêtre.",
+  "Waiting for Freefall…": "En attente de Freefall…",
+  "The preview will appear here.": "L’aperçu apparaîtra ici.",
+  "Esc to stop": "Échap pour arrêter",
+  "Ctrl+Enter to preview": "Ctrl+Entrée pour prévisualiser",
+  "Stop": "Arrêter",
+  "Preview": "Aperçu",
+  "Preview stopped.": "Aperçu arrêté.",
+  "Preview failed. Check the client and local server.": "Échec de l’aperçu. Vérifiez le client et le serveur local.",
+  "Preview finished.": "Aperçu terminé.",
+  "Offline": "Hors ligne",
+  "Try “next tab” or “scroll down”. No screen capture or network access.": "Essayez « next tab » ou « scroll down ». Ni capture d’écran ni accès réseau.",
+  "Try a single command such as “next tab” or “zoom in”.": "Essayez une commande comme « next tab » ou « zoom in »."
+}

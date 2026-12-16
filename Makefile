@@ -5,6 +5,7 @@ CLI := $(PY) -m freefall.cli
 .PHONY: app app-debug app-stable brain-only open brain doctor demo dmg dmg-check test test-python test-swift clean help
 
 help:
+	@echo "make omarchy     build the native Qt preview (clients/omarchy/README.md)"
 	@echo "make app         Python brain + Freefall.app in one go (scripts/install.sh)"
 	@echo "make app-debug   same, with a faster debug build of the app"
 	@echo "make app-stable  same, signed with a local identity so rebuilds keep macOS permissions"
@@ -295,3 +296,14 @@ bench-speed: venv
 bench-report: venv
 	$(PY) scripts/bench_report.py
 
+
+# Native host builds on Omarchy (including aarch64), independent of AppImage.
+.PHONY: omarchy omarchy-test omarchy-linux
+omarchy:
+	clients/omarchy/bin/build
+
+omarchy-test:
+	clients/omarchy/bin/test
+
+omarchy-linux: omarchy
+	cargo build --locked --release --manifest-path clients/Cargo.toml -p freefall-linux --features pipewire

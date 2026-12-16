@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Freefall
+Comment=Preview desktop tasks with Freefall
+Comment[fr]=Prévisualiser des tâches avec Freefall
+Exec=freefall-omarchy
+Icon=freefall-omarchy
+Terminal=false
+Categories=Utility;
+StartupWMClass=freefall-omarchy
