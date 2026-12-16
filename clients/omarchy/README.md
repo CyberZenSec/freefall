@@ -36,6 +36,8 @@ field. The upstream Linux client takes task text on its command line.
 ## Build with the Linux client
 
 Use the native Rust toolchain, clang, pkgconf and PipeWire development files.
+For a project-scoped Rust build with mise, run `mise install rust@1.98.1`
+and prefix the Rust make targets with `mise exec rust@1.98.1 --`.
 The upstream macOS installer and x86-only AppImage are unnecessary.
 Use two terminals at the repository root.
 
@@ -49,6 +51,14 @@ uv pip install .
 ```sh
 PATH="$PWD/clients/target/release:$PATH" clients/omarchy/build/freefall-omarchy
 ```
+
+After installing the Python dependencies, run `make omarchy-test-demo`
+to test the Qt window through the native client and Python server. It uses
+a private loopback port, simulated display and scripted model. No API key,
+screen sharing or microphone is needed. For the launcher to find the Rust
+client outside a development shell, install it with
+`install -Dm755 clients/target/release/freefall-linux ~/.local/bin/freefall-linux`.
+The server runs separately.
 
 The scripted provider is for testing. The UI does not select a remote model.
 For a real window, Wayland needs the ScreenCast portal and PipeWire. The

@@ -241,7 +241,6 @@ private slots:
         const QString command = fakeHyprctl(hypr.path());
         QVERIFY(write(hypr.filePath("response.json"), "{\"int\":4}"));
         QLocalServer events;
-        if (qEnvironmentVariableIsSet("FREEFALL_TEST_NO_SOCKETS")) QSKIP("Sandbox blocks AF_UNIX bind");
         QVERIFY(events.listen(hypr.filePath("events.sock")));
 
         // Once on start, and once more when the event socket connects.
@@ -273,7 +272,6 @@ private slots:
 
         QVERIFY(write(hypr.filePath("response.json"), "{\"int\":8}"));
         QLocalServer events;
-        if (qEnvironmentVariableIsSet("FREEFALL_TEST_NO_SOCKETS")) QSKIP("Sandbox blocks AF_UNIX bind");
         QVERIFY(events.listen(hypr.filePath("events.sock")));
         QTRY_VERIFY_WITH_TIMEOUT(events.hasPendingConnections(), 5000);
         QTRY_COMPARE(theme.radius(), 8);
@@ -428,6 +426,18 @@ private slots:
         QTest::keyClick(window, Qt::Key_Q);
         QCOMPARE(task->property("text").toString(), QString("q"));
         QVERIFY(button->isEnabled());
+        // The integration target supplies the real client, an isolated
+        // loopback server and a scripted model. Never use a live desktop.
+        if (qEnvironmentVariableIsSet("FREEFALL_OMARCHY_TEST_DEMO")) {
+            auto *sample = item(window->contentItem(), "sample");
+            QVERIFY(sample && sample->setProperty("checked", true));
+            QVERIFY(task->setProperty("text", "show me a dry run"));
+            QVERIFY(button->isEnabled());
+            QTest::keyClick(window, Qt::Key_Return);
+            QTRY_VERIFY_WITH_TIMEOUT(!backend.running() && !backend.output().isEmpty(), 15000);
+            QVERIFY2(backend.output().contains("ok=true"), qPrintable(backend.output()));
+            QVERIFY2(backend.output().contains("say: This is a dry run"), qPrintable(backend.output()));
+        }
         auto *real = item(window->contentItem(), "real");
         QVERIFY(real);
         QVERIFY(real->setProperty("checked", true));

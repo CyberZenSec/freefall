@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Run the actual Qt -> Rust -> Python preview with simulated inputs only.
+set -euo pipefail
+cd "$(dirname "$0")/../../.."
+export FREEFALL_TEST_BINARY="$PWD/clients/target/release/freefall-linux"
+python="${FREEFALL_PYTHON:-$PWD/.venv/bin/python}"
+test -x "$FREEFALL_TEST_BINARY" && test -x "$python" || {
+    echo "Build make omarchy-linux and install the Python server first." >&2
+    exit 1
+}
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+coproc BRAIN { exec "$python" clients/scripts/fake_brain.py --data-dir "$tmp/state"; }
+read -r -t 15 tag port <&"${BRAIN[0]}"
+[[ $tag == PORT && $port =~ ^[0-9]+$ ]]
+export FREEFALL_TEST_URL="ws://127.0.0.1:$port/v1/session"
+cat > "$tmp/freefall-linux" <<'SH'
+#!/bin/sh
+exec "$FREEFALL_TEST_BINARY" --brain "$FREEFALL_TEST_URL" "$@"
+SH
+chmod +x "$tmp/freefall-linux"
+PATH="$tmp:$PATH" FREEFALL_OMARCHY_TEST_DEMO=1 QT_QPA_PLATFORM=offscreen \
+    clients/omarchy/build/freefall-omarchy_tests windowLoadsAndAnswersTheKeyboard
+# Closing the coprocess pipe lets the isolated server shut down.
+writer=${BRAIN[1]}
+pid=$BRAIN_PID
+exec {writer}>&-
+wait "$pid"

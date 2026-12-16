@@ -45,7 +45,7 @@ ApplicationWindow {
         }
         RowLayout {
             RadioButton { id: offline; text: qsTr("Offline"); checked: true; enabled: !backend.running }
-            RadioButton { id: sample; text: qsTr("Sample screen"); enabled: !backend.running }
+            RadioButton { id: sample; objectName: "sample"; text: qsTr("Sample screen"); enabled: !backend.running }
             RadioButton { id: real; objectName: "real"; text: qsTr("One window"); enabled: !backend.running }
             TextField {
                 id: target

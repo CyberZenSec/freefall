@@ -307,3 +307,7 @@ omarchy-test:
 
 omarchy-linux: omarchy
 	cargo build --locked --release --manifest-path clients/Cargo.toml -p freefall-linux --features pipewire
+
+.PHONY: omarchy-test-demo
+omarchy-test-demo: omarchy-linux
+	clients/omarchy/bin/test-demo
