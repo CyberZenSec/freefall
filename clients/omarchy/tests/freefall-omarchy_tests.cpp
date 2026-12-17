@@ -14,6 +14,7 @@
 #include <QtTest>
 
 #include "backend.h"
+#include "voice.h"
 #include "theme.h"
 #include "translator.h"
 
@@ -189,6 +190,33 @@ private slots:
         backend.offline("do several complex things and then launch files");
         QTRY_VERIFY(!backend.running());
         QVERIFY(backend.output().contains("single command"));
+    }
+
+    void launchRequiresAnExactReviewedApp() {
+        Backend backend;
+        for (const QString &text : QStringList{"open terminal", "open files", "open editor", "open browser"}) {
+            backend.offline(text);
+            QTRY_VERIFY(!backend.running());
+            QCOMPARE(backend.action(), text.mid(5));
+            backend.invalidate();
+            QVERIFY(backend.action().isEmpty());
+        }
+        for (const QString &text : QStringList{"open example.org", "open /tmp", "open terminal and type hello",
+                                              "open terminal; echo hello", "press ctrl+q", "type open terminal"}) {
+            backend.offline(text);
+            QTRY_VERIFY(!backend.running());
+            QVERIFY(backend.action().isEmpty());
+        }
+    }
+
+    void missingKeyDoesNotRecord() {
+        const auto key = qgetenv("OPENAI_API_KEY");
+        qunsetenv("OPENAI_API_KEY");
+        Voice voice;
+        voice.record(false);
+        if (!key.isNull()) qputenv("OPENAI_API_KEY", key);
+        QVERIFY(!voice.busy());
+        QVERIFY(voice.message().contains("OPENAI_API_KEY"));
     }
 
     void runFakeClient() {
@@ -410,6 +438,7 @@ private slots:
         engine.rootContext()->setContextProperty("translator", &translator);
         engine.rootContext()->setContextProperty("theme", &theme);
         engine.rootContext()->setContextProperty("backend", &backend);
+        engine.rootContext()->setContextProperty("voice", new Voice(&engine));
         engine.load(QUrl("qrc:/Main.qml"));
         QVERIFY(!engine.rootObjects().isEmpty());
         auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
@@ -437,6 +466,35 @@ private slots:
             QTRY_VERIFY_WITH_TIMEOUT(!backend.running() && !backend.output().isEmpty(), 15000);
             QVERIFY2(backend.output().contains("ok=true"), qPrintable(backend.output()));
             QVERIFY2(backend.output().contains("say: This is a dry run"), qPrintable(backend.output()));
+        }
+        if (qEnvironmentVariableIsSet("FREEFALL_TEST_VOICE")) {
+            auto *provider = item(window->contentItem(), "provider");
+            auto *execute = item(window->contentItem(), "execute");
+            auto *voice = engine.findChild<Voice *>();
+            QVERIFY(provider && execute && voice);
+            QCOMPARE(provider->property("currentIndex").toInt(), 0);
+            QVERIFY(provider->setProperty("currentIndex", 1));
+            QTest::keyClick(window, Qt::Key_Space, Qt::ControlModifier);
+            QTRY_VERIFY(voice->recording());
+            QTest::keyClick(window, Qt::Key_Escape);
+            QTRY_VERIFY(!voice->busy());
+            QCOMPARE(task->property("text").toString(), QString("q"));
+            QTest::keyClick(window, Qt::Key_Space, Qt::ControlModifier);
+            QTRY_VERIFY(voice->recording());
+            QTest::qWait(450);
+            QTest::keyClick(window, Qt::Key_Space, Qt::ControlModifier);
+            QTRY_VERIFY_WITH_TIMEOUT(!voice->busy(), 30000);
+            QVERIFY2(task->property("text").toString().contains("terminal", Qt::CaseInsensitive),
+                     qPrintable(voice->message()));
+            QVERIFY(!execute->isVisible());
+            QTest::keyClick(window, Qt::Key_Return);
+            QTRY_VERIFY(execute->isVisible());
+            QCOMPARE(backend.action(), QString("terminal"));
+            const auto marker = qEnvironmentVariable("FREEFALL_TEST_VOICE");
+            QVERIFY(!QFileInfo::exists(marker));
+            QVERIFY(QMetaObject::invokeMethod(execute, "clicked"));
+            QTRY_VERIFY(QFileInfo::exists(marker));
+            QVERIFY(!execute->isVisible());
         }
         auto *real = item(window->contentItem(), "real");
         QVERIFY(real);

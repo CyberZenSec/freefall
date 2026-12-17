@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Feed speech to the real Qt controls without opening a microphone or a real app.
+set -euo pipefail
+cd "$(dirname "$0")/../../.."
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+export FREEFALL_PYTHON="${FREEFALL_PYTHON:-$PWD/.venv/bin/python}"
+export FREEFALL_TEST_VOICE="$tmp/launched"
+espeak-ng -v en-us --stdout 'open the terminal' |
+  ffmpeg -loglevel error -i - -af 'adelay=300,apad=pad_dur=0.6' -ar 16000 -ac 1 -f s16le "$tmp/clip"
+cat > "$tmp/parec" <<'SH'
+#!/bin/sh
+cat "$(dirname "$0")/clip"
+exec sleep 30
+SH
+cat > "$tmp/omarchy-launch-terminal" <<'SH'
+#!/bin/sh
+test "$#" -eq 0 && touch "$FREEFALL_TEST_VOICE"
+SH
+chmod +x "$tmp/parec" "$tmp/omarchy-launch-terminal"
+unset OPENAI_API_KEY
+PATH="$tmp:$PATH" QT_QPA_PLATFORM=offscreen clients/omarchy/build/freefall-omarchy_tests windowLoadsAndAnswersTheKeyboard

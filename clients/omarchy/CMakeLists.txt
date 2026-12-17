@@ -45,5 +45,6 @@ foreach(module __init__ instant platforms draw open_links commands act/__init__ 
   configure_file("../../src/freefall/${module}.py" "${preview_dir}/freefall/${module}.py" COPYONLY)
 endforeach()
 configure_file(preview.py "${preview_dir}/preview.py" COPYONLY)
+configure_file(voice.py "${preview_dir}/voice.py" COPYONLY)
 install(DIRECTORY "${preview_dir}" DESTINATION lib)
 install(FILES ../../LICENSE DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/freefall-omarchy RENAME LICENSE.upstream)

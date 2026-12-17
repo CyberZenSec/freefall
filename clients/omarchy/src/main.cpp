@@ -11,6 +11,7 @@
 #include <QUrl>
 
 #include "backend.h"
+#include "voice.h"
 #include "theme.h"
 #include "translator.h"
 
@@ -40,6 +41,7 @@ int main(int argc, char *argv[]) {
     engine.rootContext()->setContextProperty("translator", &translator);
     engine.rootContext()->setContextProperty("theme", &theme);
     engine.rootContext()->setContextProperty("backend", &backend);
+    engine.rootContext()->setContextProperty("voice", new Voice(&engine));
     engine.load(QUrl("qrc:/Main.qml"));
     if (engine.rootObjects().isEmpty())
         return 1;

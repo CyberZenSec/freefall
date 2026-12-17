@@ -20,6 +20,14 @@ Backend::Backend(QObject *parent) : QObject(parent), client(QStandardPaths::find
         else if (status != QProcess::NormalExit || code != 0)
             log += tr("Preview failed. Check the client and local server.").toUtf8();
         else if (log.trimmed().isEmpty()) log = tr("Preview finished.").toUtf8();
+        else if (local && !reviewed.isEmpty()) {
+            // Only the offline parser can propose a launch. No arguments
+            // or program names are taken from user or server output.
+            const auto line = log.trimmed().toLower();
+            for (const QString &app : {QString("terminal"), QString("browser"), QString("files"), QString("editor")})
+                if (line == "open \"" + app.toUtf8() + "\"") launchName = app;
+            if (line == "open \"file manager\"") launchName = "files";
+        }
         emit changed();
     });
 }
@@ -49,6 +57,7 @@ QStringList Backend::arguments(const QString &request, bool window, const QStrin
 void Backend::preview(const QString &request, bool window, const QString &target) {
     const auto args = arguments(request, window, target);
     if (!available() || running() || args.isEmpty()) return;
+    invalidate();
     log.clear();
     cancelled = false;
     local = false;
@@ -68,11 +77,29 @@ void Backend::offline(const QString &request) {
     const auto root = QCoreApplication::applicationDirPath();
     const QString path = "/lib/freefall-omarchy/preview.py";
     const auto script = QFileInfo::exists(root + path) ? root + path : root + "/.." + path;
+    invalidate();
     log.clear();
     cancelled = false;
     local = true;
+    reviewed = request;
     process.start("python3", {"-E", "-s", "-B", script});
     process.write(request.toUtf8());
     process.closeWriteChannel();
+    emit changed();
+}
+
+void Backend::invalidate() {
+    reviewed.clear();
+    launchName.clear();
+    log.clear();
+    emit changed();
+}
+
+void Backend::launch(const QString &request) {
+    if (running() || launchName.isEmpty() || reviewed != request) return;
+    const auto program = QStandardPaths::findExecutable("omarchy-launch-" + launchName);
+    invalidate();
+    const bool launched = !program.isEmpty() && QProcess::startDetached(program, {});
+    log = launched ? tr("Launch requested.").toUtf8() : tr("Omarchy launcher unavailable.").toUtf8();
     emit changed();
 }
